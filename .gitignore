@@ -38,3 +38,7 @@ out/
 
 ### Local notes ###
 project_review.md
+
+### Frontend ###
+frontend/node_modules/
+frontend/dist/
