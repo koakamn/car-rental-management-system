@@ -1,8 +1,8 @@
 package com.example.controller;
 
 import com.example.entity.Driver;
-import com.example.entity.Employees;
 import com.example.service.DriverService;
+import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -69,7 +69,7 @@ public class DriverController {
     }
 
     @GetMapping("/fee")
-    public ResponseEntity<Double> getDriverFee(@RequestParam int rentalDays) {
+    public ResponseEntity<Double> getDriverFee(@RequestParam @Positive(message = "Rental days must be greater than 0") int rentalDays) {
         double driverFee = driverService.calculateDriverFee(rentalDays);
         return ResponseEntity.ok(driverFee);
     }

@@ -65,6 +65,9 @@ public class DriverService {
     }
 
     public double calculateDriverFee(long rentalDays) {
+        if(rentalDays <= 0 ){
+            throw new BadRequestException("Rental days must be greater than 0");
+        }
         double driverDailyRate = 25.0;
         return rentalDays * driverDailyRate;
     }

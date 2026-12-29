@@ -43,6 +43,9 @@ public class BookingService {
     public Booking createBooking(long userId, long vehicleId, LocalDate bookingDate, LocalDate timing, DriverOption driverOption, Long driverId, int dailyPrice) {
         double driverFee = 0.0;
         Driver driver = null;
+        if(dailyPrice <= 0 ){
+            throw new BadRequestException("Price must be positive");
+        }
         User user = userService.getUser(userId);
         Vehicle vehicle = vehicleService.getVehicle(vehicleId);
 
