@@ -3,6 +3,9 @@ package com.example.service;
 import com.example.entity.User;
 import com.example.entity.Vehicle;
 import com.example.entity.VehicleAvailability;
+import com.example.exception.BadRequestException;
+import com.example.exception.ConflictException;
+import com.example.exception.NotFoundException;
 import com.example.repository.BookingRepository;
 import com.example.repository.DriverRepository;
 import com.example.repository.VehicleRepository;
@@ -26,7 +29,7 @@ public class VehicleService {
 
     public Vehicle getVehicle(long id) {
         return vehicleRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Vehicle with id:" + id + " not found"));
+                .orElseThrow(() -> new NotFoundException("Vehicle with id:" + id + " not found"));
     }
 
     public List<Vehicle> getAllVehicles() {
@@ -39,7 +42,7 @@ public class VehicleService {
             Vehicle vehicle = new Vehicle(registrationNumber, modelNumber, VehicleAvailability.AVAILABLE);
             return vehicleRepository.save(vehicle);
         } else {
-            throw new RuntimeException("Data should not be empty");
+            throw new BadRequestException("Data should not be empty");
         }
     }
 
@@ -57,13 +60,13 @@ public class VehicleService {
     public void deleteVehicle(long id) {
         Vehicle vehicle = getVehicle(id);
         if (vehicle.getAvailability() == VehicleAvailability.NON_AVAILABLE) {
-            throw new RuntimeException("Vehicle is not available for removing");
+            throw new ConflictException("Vehicle is not available for removing");
         }
         if (bookingRepository.existsByVehicleId(id)) {
-            throw new RuntimeException("Cannot delete vehicle: it has existing bookings");
+            throw new ConflictException("Cannot delete vehicle: it has existing bookings");
         }
         if (driverRepository.existsByVehicleId(id)) {
-            throw new RuntimeException("Cannot delete vehicle: it is assigned to a driver");
+            throw new ConflictException("Cannot delete vehicle: it is assigned to a driver");
         }
         vehicleRepository.delete(vehicle);
     }
@@ -76,7 +79,7 @@ public class VehicleService {
     public void markAsRented(long id) {
         Vehicle vehicle = getVehicle(id);
         if (vehicle.getAvailability() == VehicleAvailability.NON_AVAILABLE)
-            throw new RuntimeException("Vehicle is with id " + id + " not available");
+            throw new ConflictException("Vehicle is with id " + id + " not available");
         vehicle.setAvailability(VehicleAvailability.NON_AVAILABLE);
         vehicleRepository.save(vehicle);
     }

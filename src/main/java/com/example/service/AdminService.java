@@ -1,6 +1,9 @@
 package com.example.service;
 
 import com.example.entity.*;
+import com.example.exception.BadRequestException;
+import com.example.exception.ConflictException;
+import com.example.exception.NotFoundException;
 import com.example.repository.AdminRepository;
 import com.example.repository.EmployeesRepository;
 import com.example.repository.UserRepository;
@@ -32,7 +35,7 @@ public class AdminService {
 
     public Admin getAdmin(long id) {
         return adminRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Admin with id: " + id + " not found"));
+                .orElseThrow(() -> new NotFoundException("Admin with id: " + id + " not found"));
     }
 
     public List<Admin> getAllAdmins() {
@@ -41,13 +44,13 @@ public class AdminService {
 
     public Admin createAdmin(String name, String contactNumber, String email) {
         if (name == null || name.isBlank()) {
-            throw new RuntimeException("Name is required field");
+            throw new BadRequestException("Name is required field");
         }
         if (contactNumber == null || contactNumber.isBlank()) {
-            throw new RuntimeException("Contact number is required field");
+            throw new BadRequestException("Contact number is required field");
         }
         if (email == null || email.isBlank()) {
-            throw new RuntimeException("email is required field");
+            throw new BadRequestException("email is required field");
         }
         Admin admin = new Admin(name, contactNumber, email);
         return adminRepository.save(admin);
@@ -70,10 +73,10 @@ public class AdminService {
     public void deleteAdmin(long id) {
         Admin admin = getAdmin(id);
         if (userRepository.existsByAdminId(id)) {
-            throw new RuntimeException("Cannot delete this admin");
+            throw new ConflictException("Cannot delete this admin");
         }
         if (employeesRepository.existsByAdminId(id)) {
-            throw new RuntimeException("Cannot delete this admin");
+            throw new ConflictException("Cannot delete this admin");
         }
         adminRepository.delete(admin);
     }

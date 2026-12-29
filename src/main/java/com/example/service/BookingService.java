@@ -1,6 +1,9 @@
 package com.example.service;
 
 import com.example.entity.*;
+import com.example.exception.BadRequestException;
+import com.example.exception.ConflictException;
+import com.example.exception.NotFoundException;
 import com.example.repository.BookingRepository;
 import com.example.repository.DriverRepository;
 import jakarta.transaction.Transactional;
@@ -29,7 +32,7 @@ public class BookingService {
 
     public Booking getBooking(long id) {
         return bookingRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Booking with id:" + id + " not found"));
+                .orElseThrow(() -> new NotFoundException("Booking with id:" + id + " not found"));
     }
 
     public List<Booking> getAllBookings() {
@@ -44,26 +47,26 @@ public class BookingService {
         Vehicle vehicle = vehicleService.getVehicle(vehicleId);
 
         if (bookingDate == null || bookingDate.isBefore(LocalDate.now())) {
-            throw new RuntimeException("Booking date can not be in the past");
+            throw new BadRequestException("Booking date can not be in the past");
         }
         if (timing == null || !(timing.isAfter(bookingDate))) {
-            throw new RuntimeException("Timing date is incorrect");
+            throw new BadRequestException("Timing date is incorrect");
         }
 
         long rentalDays = ChronoUnit.DAYS.between(bookingDate, timing);
 
         if (!userService.isUserActive(userId)) {
-            throw new RuntimeException("User is not active now");
+            throw new ConflictException("User is not active now");
         }
         if (!vehicleService.checkAvailability(vehicleId)) {
-            throw new RuntimeException("Vehicle is not available now");
+            throw new ConflictException("Vehicle is not available now");
         }
         if (driverOption == DriverOption.WITH_DRIVER) {
             if (driverId == null) {
-                throw new RuntimeException("Driver ID is required");
+                throw new BadRequestException("Driver ID is required");
             }
             if (!driverService.isDriverAvailable(driverId)) {
-                throw new RuntimeException("Driver is not available");
+                throw new ConflictException("Driver is not available");
             } else {
                 driverFee = driverService.calculateDriverFee(rentalDays);
                 driver = driverService.getDriver(driverId);
@@ -97,7 +100,7 @@ public class BookingService {
     public void cancelBooking(long bookingId) {
         Booking booking = getBooking(bookingId);
         if (!(booking.getStatus() == BookingStatus.ACTIVE)) {
-            throw new RuntimeException("The booking is non-active now!");
+            throw new ConflictException("The booking is non-active now!");
         }
         setVehicleToExistDriver(booking);
         long vehicleId = booking.getVehicle().getId();
@@ -110,7 +113,7 @@ public class BookingService {
     public void completeBooking(long bookingId) {
         Booking booking = getBooking(bookingId);
         if (!(booking.getStatus() == BookingStatus.ACTIVE)) {
-            throw new RuntimeException("The booking is non-active now!");
+            throw new ConflictException("The booking is non-active now!");
         }
         setVehicleToExistDriver(booking);
         long vehicleId = booking.getVehicle().getId();

@@ -1,6 +1,9 @@
 package com.example.service;
 
 import com.example.entity.*;
+import com.example.exception.BadRequestException;
+import com.example.exception.ConflictException;
+import com.example.exception.NotFoundException;
 import com.example.repository.DriverRepository;
 import com.example.repository.EmployeesRepository;
 import jakarta.transaction.Transactional;
@@ -24,7 +27,7 @@ public class EmployeesService {
 
     public Employees getEmployee(long id) {
         return employeesRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Employee with id: " + id + " not found"));
+                .orElseThrow(() -> new NotFoundException("Employee with id: " + id + " not found"));
     }
 
     public List<Employees> getAllEmployees() {
@@ -33,13 +36,13 @@ public class EmployeesService {
 
     public Employees createEmployee(String email, String name, String contactNumber) {
         if (email == null || email.isBlank()) {
-            throw new RuntimeException("email is required field");
+            throw new BadRequestException("email is required field");
         }
         if (name == null || name.isBlank()) {
-            throw new RuntimeException("name is required field");
+            throw new BadRequestException("name is required field");
         }
         if (contactNumber == null || contactNumber.isBlank()) {
-            throw new RuntimeException("contact number is required field");
+            throw new BadRequestException("contact number is required field");
         }
         Employees employee = new Employees(email, name, contactNumber);
         return employeesRepository.save(employee);
@@ -63,7 +66,7 @@ public class EmployeesService {
     public void deleteEmployee(long id) {
         Employees employee = getEmployee(id);
         if(driverRepository.existsByEmployeesId(id)){
-            throw new RuntimeException("Cannot delete this employee");
+            throw new ConflictException("Cannot delete this employee");
         }
         employeesRepository.delete(employee);
     }
@@ -73,10 +76,10 @@ public class EmployeesService {
         Booking booking = bookingService.getBooking(bookingId);
 
         if (!(booking.getStatus() == BookingStatus.ACTIVE)) {
-            throw new RuntimeException("The booking is non-active now!");
+            throw new ConflictException("The booking is non-active now!");
         }
         if (booking.getDriverOption() != DriverOption.WITH_DRIVER) {
-            throw new RuntimeException("Booking is self-drive, driver is not needed");
+            throw new ConflictException("Booking is self-drive, driver is not needed");
         }
         Driver driver = driverService.getDriver(driverId);
         Driver bookingDriver = booking.getDriver();
@@ -90,7 +93,7 @@ public class EmployeesService {
             driverService.assignVehicleToDriver(driverId, booking.getVehicle());
             bookingService.assignDriverToBooking(bookingId, driver);
         } else {
-            throw new RuntimeException("Driver is not available");
+            throw new ConflictException("Driver is not available");
         }
     }
 }

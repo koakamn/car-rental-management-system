@@ -1,6 +1,9 @@
 package com.example.service;
 
 import com.example.entity.*;
+import com.example.exception.BadRequestException;
+import com.example.exception.ConflictException;
+import com.example.exception.NotFoundException;
 import com.example.repository.BookingRepository;
 import com.example.repository.DriverRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,7 +24,7 @@ public class DriverService {
 
     public Driver getDriver(long id) {
         return driverRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Driver with id: " + id + " not found"));
+                .orElseThrow(() -> new NotFoundException("Driver with id: " + id + " not found"));
     }
 
     public List<Driver> getAllDrivers() {
@@ -30,7 +33,7 @@ public class DriverService {
 
     public Driver createDriver(String name, String contactNumber, int age, String residence, String driverLicenseNumber) {
         if (age < 18)
-            throw new RuntimeException("You must be older 18 to drive car");
+            throw new BadRequestException("You must be older 18 to drive car");
         Driver driver = new Driver(name, contactNumber, age, residence, driverLicenseNumber);
         return driverRepository.save(driver);
     }
@@ -52,10 +55,10 @@ public class DriverService {
     public void deleteDriver(long id) {
         Driver driver = getDriver(id);
         if (driver.getVehicle() != null) {
-            throw new RuntimeException("Driver is already have rented");
+            throw new ConflictException("Driver is already have rented");
         }
         if(bookingRepository.existsByDriverId(id)){
-            throw new RuntimeException("Cannot delete driver: it has existing bookings");
+            throw new ConflictException("Cannot delete driver: it has existing bookings");
         }
         driverRepository.delete(driver);
 

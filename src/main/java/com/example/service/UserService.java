@@ -2,6 +2,8 @@ package com.example.service;
 
 import com.example.entity.User;
 import com.example.entity.UserStatus;
+import com.example.exception.BadRequestException;
+import com.example.exception.NotFoundException;
 import com.example.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -22,7 +24,7 @@ public class UserService {
 
     public User getUser(long id){
         return userRepository.findById(id)
-                .orElseThrow(()->new RuntimeException("User with id: " + id + " not found"));
+                .orElseThrow(()->new NotFoundException("User with id: " + id + " not found"));
     }
 
     public List<User> getAllUsers(){
@@ -31,10 +33,10 @@ public class UserService {
 
     public User createUser(String name, String contactNumber, String email, LocalDate dateOfBirth){
         if(dateOfBirth == null)
-            throw new RuntimeException("Date of birth must be filled");
+            throw new BadRequestException("Date of birth must be filled");
         int age = Period.between(dateOfBirth,LocalDate.now()).getYears();
         if(age < 18)
-            throw new RuntimeException("User must be greater than 18 to drive car");
+            throw new BadRequestException("User must be greater than 18 to drive car");
         User user = new User(name, contactNumber, email, dateOfBirth, UserStatus.ACTIVE);
         return userRepository.save(user);
     }
