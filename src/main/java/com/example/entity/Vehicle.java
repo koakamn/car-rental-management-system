@@ -2,6 +2,9 @@ package com.example.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 import java.util.List;
 
@@ -13,13 +16,18 @@ public class Vehicle {
     @Column(name = "id")
     private long id;
 
-    @Column(name = "registration_number", nullable = false)
+    @NotBlank(message = "Registration number cannot be empty")
+    @Size(max = 20, message = "Registration number must be up to 20 characters")
+    @Column(name = "registration_number", nullable = false, length = 20)
     private String registrationNumber;
 
-    @Column(name = "model_number", nullable = false)
+    @NotBlank(message = "Model number cannot be empty")
+    @Size(max = 50, message = "Model number must be up to 50 characters")
+    @Column(name = "model_number", nullable = false, length = 50)
     private String modelNumber;
 
-    @Column(name = "availability",nullable = false)
+    @NotNull(message = "Availability cannot be null")
+    @Column(name = "availability", nullable = false)
     @Enumerated(EnumType.STRING)
     private VehicleAvailability availability;
 

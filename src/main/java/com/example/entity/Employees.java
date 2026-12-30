@@ -18,21 +18,22 @@ public class Employees {
 
     @NotBlank(message = "Name can not be empty")
     @Size(max = 40, message = "Name must be up to 40 characters")
-    @Column(name = "name", nullable = false)
+    @Column(name = "name", nullable = false, length = 40)
     private String name;
 
     @Email(message = "Invalid email format")
     @NotBlank(message = "Email cannot be empty")
     @Size(max = 40, message = "Email must be up to 40 characters")
-    @Column(name = "email_address")
+    @Column(name = "email_address", nullable = false, length = 40)
     private String email;
 
     @NotBlank(message = "Contact number can not be empty")
     @Size(max = 12, message = "Contact must be up to 12 characters")
-    @Column(name = "contact_number")
+    @Column(name = "contact_number", nullable = false, length = 12)
     private String contactNumber;
 
-    @Column(name = "designation")
+    @Size(max = 50, message = "Designation must be up to 50 characters")
+    @Column(name = "designation", length = 50)
     private String designation;
 
     @ManyToOne

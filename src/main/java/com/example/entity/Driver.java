@@ -2,6 +2,7 @@ package com.example.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
@@ -17,21 +18,26 @@ public class Driver {
 
     @NotBlank(message = "Name can not be empty")
     @Size(max = 20, message = "Name must be up to 20 characters")
-    @Column(name = "name", nullable = false)
+    @Column(name = "name", nullable = false, length = 20)
     private String name;
 
     @NotBlank(message = "Contact number can not be empty")
     @Size(max = 12, message = "Contact must be up to 12 characters")
-    @Column(name = "contact_number")
+    @Column(name = "contact_number", nullable = false, length = 12)
     private String contactNumber;
 
-    @Column(name = "age")
+    @Min(value = 18, message = "Driver age must be at least 18")
+    @Column(name = "age", nullable = false)
     private int age;
 
-    @Column(name = "driving_license", nullable = false)
+    @NotBlank(message = "Driver license number cannot be empty")
+    @Size(max = 30, message = "Driver license number must be up to 30 characters")
+    @Column(name = "driving_license", nullable = false, length = 30)
     private String driverLicenseNumber;
 
-    @Column(name = "residence")
+    @NotBlank(message = "Residence cannot be empty")
+    @Size(max = 50, message = "Residence must be up to 50 characters")
+    @Column(name = "residence", nullable = false, length = 50)
     private String residence;
 
     @ManyToOne

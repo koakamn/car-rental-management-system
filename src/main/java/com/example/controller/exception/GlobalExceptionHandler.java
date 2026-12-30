@@ -4,19 +4,25 @@ import com.example.exception.BadRequestException;
 import com.example.exception.ConflictException;
 import com.example.exception.NotFoundException;
 import jakarta.validation.ConstraintViolationException;
+import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.TransactionSystemException;
+import org.springframework.validation.method.ParameterValidationResult;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 import java.time.Instant;
 import java.util.stream.Collectors;
-
-import org.slf4j.Logger;
 
 /**
  * Returns errors as RFC 9457 {@link ProblemDetail} JSON responses
@@ -27,6 +33,45 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
+
+    @Override
+    protected ResponseEntity<Object> handleHandlerMethodValidationException(
+            HandlerMethodValidationException ex,
+            HttpHeaders headers,
+            HttpStatusCode status,
+            WebRequest request) {
+        String message = ex.getParameterValidationResults().stream()
+                .flatMap(this::formatParameterValidationResult)
+                .collect(Collectors.joining("; "));
+        if (message.isBlank()) {
+            message = "Validation error";
+        }
+        log.debug("Method validation error: {}", message);
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .headers(headers)
+                .body(buildProblem(HttpStatus.BAD_REQUEST, message));
+    }
+
+    @Override
+    protected ResponseEntity<Object> handleMethodArgumentNotValid(
+            MethodArgumentNotValidException ex,
+            HttpHeaders headers,
+            HttpStatusCode status,
+            WebRequest request) {
+        String message = ex.getBindingResult().getFieldErrors().stream()
+                .map(err -> {
+                    String msg = err.getDefaultMessage() != null ? err.getDefaultMessage() : "Invalid value";
+                    return err.getField() + ": " + msg;
+                })
+                .collect(Collectors.joining("; "));
+        if (message.isBlank()) {
+            message = "Validation error";
+        }
+        log.debug("Request body validation error: {}", message);
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .headers(headers)
+                .body(buildProblem(HttpStatus.BAD_REQUEST, message));
+    }
 
     @ExceptionHandler(ConstraintViolationException.class)
     public ProblemDetail handleValidation(ConstraintViolationException exception) {
@@ -94,6 +139,15 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         problem.setTitle(status.getReasonPhrase());
         problem.setProperty("timestamp", Instant.now());
         return problem;
+    }
+
+    private java.util.stream.Stream<String> formatParameterValidationResult(ParameterValidationResult result) {
+        String paramName = result.getMethodParameter().getParameterName();
+        return result.getResolvableErrors().stream()
+                .map(err -> {
+                    String msg = err.getDefaultMessage() != null ? err.getDefaultMessage() : "Invalid value";
+                    return paramName != null ? paramName + ": " + msg : msg;
+                });
     }
 
     private String formatConstraintViolations(ConstraintViolationException ex){

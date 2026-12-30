@@ -18,21 +18,22 @@ public class Admin {
 
     @NotBlank(message = "Name can not be empty")
     @Size(max = 20, message = "Name must be up to 20 characters")
-    @Column(name = "name", nullable = false)
+    @Column(name = "name", nullable = false, length = 20)
     private String name;
 
     @NotBlank(message = "Contact number can not be empty")
     @Size(max = 12, message = "Contact must be up to 12 characters")
-    @Column(name = "contact_number")
+    @Column(name = "contact_number", nullable = false, length = 12)
     private String contactNumber;
 
     @Email(message = "Invalid email format")
     @NotBlank(message = "Email cannot be empty")
     @Size(max = 50, message = "Email must be up to 50 characters")
-    @Column(name = "email_address")
+    @Column(name = "email_address", nullable = false, length = 50)
     private String email;
 
-    @Column(name = "gender")
+    @Size(max = 20, message = "Gender must be up to 20 characters")
+    @Column(name = "gender", length = 20)
     private String gender;
 
     @OneToMany(mappedBy = "admin")
